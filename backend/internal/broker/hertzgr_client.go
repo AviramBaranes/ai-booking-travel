@@ -176,8 +176,15 @@ func (h *HertzGR) call(operation string, rq any, rs any) error {
 	req.Header.Set("Content-Type", "text/xml; charset=utf-8")
 	req.Header.Set("SOAPAction", operation)
 
+	sentAt := time.Now().UTC()
 	res, err := h.httpClient.Do(req)
 	if err != nil {
+		// A timed-out request is logged too: Autohellas looks such calls up by the request and the
+		// time it was sent.
+		if h.logXML {
+			rlog.Info("hertz gr exchange", "operation", operation, "sentAt", sentAt.Format(time.RFC3339Nano),
+				"error", err.Error(), "request", maskHertzGRSecrets(string(payload)))
+		}
 		return fmt.Errorf("hertz gr %s do request: %w", operation, err)
 	}
 	defer res.Body.Close()
@@ -188,8 +195,8 @@ func (h *HertzGR) call(operation string, rq any, rs any) error {
 	}
 
 	if h.logXML {
-		rlog.Info("hertz gr exchange", "operation", operation, "status", res.StatusCode,
-			"request", maskHertzGRSecrets(string(payload)), "response", string(body))
+		rlog.Info("hertz gr exchange", "operation", operation, "sentAt", sentAt.Format(time.RFC3339Nano),
+			"status", res.StatusCode, "request", maskHertzGRSecrets(string(payload)), "response", string(body))
 	}
 
 	if err := decodeHertzGRResponse(body, operation+"Result", rs); err != nil {
