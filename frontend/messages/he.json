@@ -192,7 +192,8 @@
       "priceOfferCreatedSuccess": "הצעת המחיר נוצרה בהצלחה",
       "viewPriceOffer": "צפייה בהצעת המחיר",
       "erpTotal": "סה״כ:",
-      "feesNoteTitle": "לתשלום בתחנה"
+      "feesNoteTitle": "לתשלום בתחנה",
+      "premiumCreditCardsNote": "ייתכן שיידרשו 2 כרטיסי אשראי ברכישת רכב פרימיום"
     },
     "orderPage": {
       "paymentTitle": "השלמת תשלום להזמנת הרכב",

@@ -17,6 +17,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { ErpDialog } from "./ErpDialog";
 import { FeesNote } from "./FeesNote";
+import { PremiumNote } from "./PremiumNote";
 import { PriceOfferDialog } from "./PriceOfferDialog";
 import { useSearchRequest } from "../../_hooks/useSearchRequest";
 import useAuthStore from "@/shared/auth/authStore";
@@ -125,6 +126,7 @@ export function PlansPageContent() {
             </div>
           )}
         </div>
+        <PremiumNote vehicle={vehicle} />
         <FeesNote vehicle={vehicle} />
 
         <hr />

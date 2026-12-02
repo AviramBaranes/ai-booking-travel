@@ -192,7 +192,8 @@
       "priceOfferCreatedSuccess": "Price offer created successfully",
       "viewPriceOffer": "View price offer",
       "erpTotal": "Total:",
-      "feesNoteTitle": "Fees payable at the station"
+      "feesNoteTitle": "Fees payable at the station",
+      "premiumCreditCardsNote": "Renting a premium car may require 2 credit cards"
     },
     "orderPage": {
       "paymentTitle": "Complete Payment for Car Booking",
