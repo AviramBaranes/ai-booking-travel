@@ -17,6 +17,10 @@ const PENALTY_TYPES = [
   { value: "cancellation", label: "ביטול מאוחר" },
 ];
 
+export const PENALTY_TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  PENALTY_TYPES.map((t) => [t.value, t.label]),
+);
+
 const createPenaltySchema = z.object({
   // The input registers as a number, so a blank field arrives as NaN rather than a string.
   amount: z
@@ -69,7 +73,7 @@ export function CreatePenaltyForm({
   if (isSuccess && data) {
     return (
       <p className="text-sm text-slate-600">
-        נרשם חיוב {PENALTY_TYPES.find((t) => t.value === data.type)?.label} על
+        נרשם חיוב {PENALTY_TYPE_LABELS[data.type]} על
         סך {data.amount} {data.currencyCode}.
       </p>
     );

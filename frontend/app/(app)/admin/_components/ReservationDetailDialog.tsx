@@ -14,7 +14,7 @@ import { queries } from "@/shared/client";
 import { formatPrice, formatPriceFloat } from "@/shared/utils/formatPrice";
 import { AdminVoucherForm } from "./AdminVoucherForm";
 import { CancelReservationButton } from "./CancelReservationButton";
-import { CreatePenaltyForm } from "./CreatePenaltyForm";
+import { CreatePenaltyForm, PENALTY_TYPE_LABELS } from "./CreatePenaltyForm";
 
 const RESERVATION_STATUS_CANCELED = "canceled";
 const RESERVATION_STATUS_BOOKED = "booked";
@@ -278,13 +278,21 @@ export function ReservationDetailDialog({
               <Row label="עודכן ב" value={formatIsraeliDateTime(r.updatedAt)} />
             </Section>
 
-            {/* A fee is only ever charged on a reservation that was canceled. */}
+            {/* A fee is only ever charged on a reservation that was canceled, and at most once. */}
             {r.reservationStatus === RESERVATION_STATUS_CANCELED && (
               <Section title="דמי ביטול / אי הגעה">
-                <CreatePenaltyForm
-                  reservationId={r.id}
-                  currencyCode={r.currencyCode}
-                />
+                {r.penalty ? (
+                  <>
+                    <Row label="סוג" value={PENALTY_TYPE_LABELS[r.penalty.type] ?? r.penalty.type} />
+                    <Row label="עלות" value={formatPriceFloat(r.penalty.amount, r.penalty.currencyCode)} />
+                    <Row label="נרשם ב" value={formatIsraeliDateTime(r.penalty.createdAt)} />
+                  </>
+                ) : (
+                  <CreatePenaltyForm
+                    reservationId={r.id}
+                    currencyCode={r.currencyCode}
+                  />
+                )}
               </Section>
             )}
           </div>

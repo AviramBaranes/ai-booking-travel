@@ -3,6 +3,7 @@ package queries
 import (
 	"context"
 	"encoding/json"
+	"errors"
 
 	"encore.app/internal/api_errors"
 	"encore.app/internal/broker"
@@ -17,6 +18,14 @@ type SelectedAddon struct {
 	Name     string `json:"name"`
 	Price    int    `json:"price"`
 	Quantity int    `json:"quantity"`
+}
+
+// ReservationPenalty is the cancellation or no-show fee recorded on a canceled reservation.
+type ReservationPenalty struct {
+	Type         string  `json:"type"`
+	Amount       float64 `json:"amount"`
+	CurrencyCode string  `json:"currencyCode"`
+	CreatedAt    string  `json:"createdAt"`
 }
 
 type GetFullReservationResponse struct {
@@ -99,6 +108,10 @@ type GetFullReservationResponse struct {
 	VoucherNumber *string `json:"voucherNumber,omitempty"`
 	VoucheredAt   string  `json:"voucheredAt,omitempty"`
 
+	// Penalty is the fee charged on a canceled reservation, absent until one is recorded. A
+	// reservation carries at most one.
+	Penalty *ReservationPenalty `json:"penalty,omitempty"`
+
 	// Timestamps
 	CreatedAt string `json:"createdAt"`
 	UpdatedAt string `json:"updatedAt"`
@@ -111,7 +124,23 @@ func (s *QueryService) GetFullReservation(ctx context.Context, reservationID int
 		return nil, api_errors.ErrInternalError
 	}
 
-	return buildReservationResponse(reservation), nil
+	response := buildReservationResponse(reservation)
+
+	penalty, err := s.query.GetReservationPenaltyByReservationID(ctx, reservationID)
+	switch {
+	case err == nil:
+		response.Penalty = &ReservationPenalty{
+			Type:         string(penalty.PenaltyType),
+			Amount:       dbadapters.NumericToFloat64(penalty.Amount),
+			CurrencyCode: penalty.CurrencyCode,
+			CreatedAt:    dbadapters.TimestamptzToString(penalty.CreatedAt),
+		}
+	case !errors.Is(err, db.ErrNoRows):
+		rlog.Error("failed to get reservation penalty", "error", err, "reservationID", reservationID)
+		return nil, api_errors.ErrInternalError
+	}
+
+	return response, nil
 }
 
 func buildReservationResponse(reservation db.Reservation) *GetFullReservationResponse {

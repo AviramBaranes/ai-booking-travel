@@ -2517,6 +2517,12 @@ export namespace queries {
 
         voucheredAt: string
         /**
+         * Penalty is the fee charged on a canceled reservation, absent until one is recorded. A
+         * reservation carries at most one.
+         */
+        penalty: ReservationPenalty
+
+        /**
          * Timestamps
          */
         createdAt: string
@@ -2592,6 +2598,16 @@ export namespace queries {
     export interface ListReservationsResponse {
         reservations: ReservationSummary[]
         total: number
+    }
+
+    /**
+     * ReservationPenalty is the cancellation or no-show fee recorded on a canceled reservation.
+     */
+    export interface ReservationPenalty {
+        type: string
+        amount: number
+        currencyCode: string
+        createdAt: string
     }
 
     export interface ReservationSummary {
