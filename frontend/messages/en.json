@@ -285,6 +285,7 @@
       "title": "Pre-order Add-Ons - Subject to Supplier Approval and Payment at the Station",
       "Daily": "Per day",
       "Per Rental": "Per rental",
+      "Weekly": "Per week",
       "quantity": "Quantity",
       "payAtPickup": "Payment at the station"
     },

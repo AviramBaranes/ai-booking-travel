@@ -40,6 +40,7 @@ export function PayAtPickupSection({
     [addonsGallery, lang, payAtPickup.selectedAddons],
   );
   const t = useTranslations("MyAccount.summary");
+  const tPeriod = useTranslations("booking.addOns");
 
   if (
     fees.dropCharge === 0 &&
@@ -86,7 +87,11 @@ export function PayAtPickupSection({
         <div key={addon.id}>
           <SummaryRow
             label={addon.name}
-            value={formatPrice(addon.price, currency)}
+            value={
+              addon.period && tPeriod.has(addon.period)
+                ? `${formatPrice(addon.price, currency)} ${tPeriod(addon.period)}`
+                : formatPrice(addon.price, currency)
+            }
           />
           <p>{t("payAtPickup.quantity", { quantity: addon.quantity })}</p>
         </div>

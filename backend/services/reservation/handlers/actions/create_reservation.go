@@ -22,6 +22,9 @@ type SelectedAddon struct {
 	Name     string `json:"name"`
 	Price    int    `json:"price"`
 	Quantity int    `json:"quantity"`
+	// Period is what the price covers, as the broker names it: "Daily", "Weekly" or "Per Rental".
+	// Empty for add-ons stored before it was recorded.
+	Period string `json:"period" encore:"optional"`
 }
 
 type PayAtPickup struct {
@@ -253,6 +256,7 @@ func buildReservationPDFData(id int64, p CreateReservationParams, price pricing.
 			Name:     addon.Name,
 			Price:    addon.Price,
 			Quantity: addon.Quantity,
+			Period:   addon.Period,
 		}
 	}
 

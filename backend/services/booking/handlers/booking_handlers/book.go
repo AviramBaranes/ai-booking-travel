@@ -301,6 +301,7 @@ func GetPayAtPickup(selectedAddOnsReq []broker.SelectAddOn, plan availability.Pl
 			Name:     addon.Name,
 			Price:    addon.Price,
 			Quantity: selected.Quantity,
+			Period:   addon.Period,
 		})
 	}
 

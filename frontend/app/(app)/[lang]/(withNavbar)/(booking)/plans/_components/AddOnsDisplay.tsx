@@ -94,7 +94,8 @@ export function AddOnsDisplay({
                     {name}
                   </p>
                   <p className="type-paragraph font-bold text-navy">
-                    {formatPrice(addOn.price, addOn.currency)} {t(addOn.period)}
+                    {formatPrice(addOn.price, addOn.currency)}{" "}
+                    {t.has(addOn.period) ? t(addOn.period) : ""}
                   </p>
                   <p className="type-paragraph text-navy">{t("payAtPickup")}</p>
                 </div>

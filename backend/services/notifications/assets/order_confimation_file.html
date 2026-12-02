@@ -538,7 +538,11 @@
           {{end}} {{range .PayAtPickup.SelectedAddons}}
           <tr>
             <td>{{.Name}} × {{.Quantity}}</td>
-            <td>{{$.CurrencyCode}} {{.Price}}</td>
+            <td>
+              {{$.CurrencyCode}} {{.Price}}{{if eq .Period "Daily"}}
+              ליום{{else if eq .Period "Weekly"}} לשבוע{{else if eq .Period
+              "Per Rental"}} לכל ההשכרה{{end}}
+            </td>
           </tr>
           {{end}}
         </table>

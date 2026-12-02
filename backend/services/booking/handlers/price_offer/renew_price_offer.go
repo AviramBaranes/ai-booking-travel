@@ -198,11 +198,18 @@ func renewPayAtPickup(offer db.GetPriceOfferByIdRow, plan availability.PlanPrice
 			quantity = planAddOn.AllowedQuantity
 		}
 
+		// An offer made before the period was recorded takes it from the plan.
+		period := requested.Period
+		if period == "" {
+			period = planAddOn.Period
+		}
+
 		renewedAddons = append(renewedAddons, reservation.SelectedAddon{
 			ID:       requested.ID,
 			Name:     requested.Name,
 			Price:    requested.Price,
 			Quantity: quantity,
+			Period:   period,
 		})
 	}
 

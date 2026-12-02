@@ -39,4 +39,5 @@ type SelectedAddon struct {
 	Name     string `json:"name"`
 	Price    int    `json:"price"`
 	Quantity int    `json:"quantity"`
+	Period   string `json:"period,omitempty"`
 }

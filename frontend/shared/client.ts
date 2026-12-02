@@ -1395,6 +1395,11 @@ export namespace actions {
         name: string
         price: number
         quantity: number
+        /**
+         * Period is what the price covers, as the broker names it: "Daily", "Weekly" or "Per Rental".
+         * Empty for add-ons stored before it was recorded.
+         */
+        period?: string
     }
 }
 
@@ -2629,6 +2634,7 @@ export namespace queries {
         name: string
         price: number
         quantity: number
+        period?: string
     }
 }
 

@@ -23,6 +23,13 @@ const RESERVATION_STATUS_BOOKED = "booked";
 // Primitive display helpers
 // ---------------------------------------------------------------------------
 
+// What an add-on's price covers, keyed by the broker's period name.
+const ADDON_PERIOD_LABELS: Record<string, string> = {
+  Daily: "ליום",
+  Weekly: "לשבוע",
+  "Per Rental": "לכל ההשכרה",
+};
+
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start gap-2 py-1 text-sm">
@@ -112,7 +119,7 @@ function PayAtPickupSection({
         <Row
           key={addon.id}
           label={addon.name}
-          value={`${formatPrice(addon.price, currencyCode)} × ${addon.quantity}`}
+          value={`${formatPrice(addon.price, currencyCode)}${addon.period && ADDON_PERIOD_LABELS[addon.period] ? ` ${ADDON_PERIOD_LABELS[addon.period]}` : ""} × ${addon.quantity}`}
         />
       ))}
     </>

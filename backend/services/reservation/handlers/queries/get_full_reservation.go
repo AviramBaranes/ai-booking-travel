@@ -18,6 +18,7 @@ type SelectedAddon struct {
 	Name     string `json:"name"`
 	Price    int    `json:"price"`
 	Quantity int    `json:"quantity"`
+	Period   string `json:"period" encore:"optional"`
 }
 
 // ReservationPenalty is the cancellation or no-show fee recorded on a canceled reservation.
