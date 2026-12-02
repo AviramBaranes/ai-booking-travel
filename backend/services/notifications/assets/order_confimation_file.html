@@ -331,7 +331,7 @@
 
             <div class="field">
               <div class="label">גיל הנהג:</div>
-              <div class="value">{{.DriverAge}}</div>
+              <div class="value">{{if eq .DriverAge 30}}30-65{{else}}{{.DriverAge}}{{end}}</div>
             </div>
 
             <div class="field">
