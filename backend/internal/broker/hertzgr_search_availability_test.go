@@ -561,12 +561,15 @@ func TestHertzGRRentalRules(t *testing.T) {
 
 	t.Run("each brand's supplier carries its own terms", func(t *testing.T) {
 		resp := build(30, 7)
-		if len(resp.SuppliersInfo) != 1 || !reflect.DeepEqual(resp.SuppliersInfo[0].TermsAndConditions, hertzGRTerms["ZE"]) {
+		if len(resp.SuppliersInfo) != 1 || !reflect.DeepEqual(resp.SuppliersInfo[0].TermsAndConditions, hertzGRBrandTerms("ZE")) {
 			t.Fatalf("terms = %+v, want Hertz's", resp.SuppliersInfo)
 		}
 		for _, brand := range []string{"ZE", "ZT", "ZR"} {
 			if len(hertzGRTerms[brand]) == 0 {
 				t.Errorf("no terms for %s", brand)
+			}
+			if _, ok := hertzGRCancellationFees[brand]; !ok {
+				t.Errorf("no cancellation fees for %s", brand)
 			}
 		}
 	})

@@ -1,6 +1,9 @@
 package broker
 
-import "math"
+import (
+	"fmt"
+	"math"
+)
 
 // The rental rules below come from Autohellas' "Autohellas Greece 2026 Terms & Conditions" workbook,
 // one set per brand (OTA vendor code). The availability response carries none of them. Update them
@@ -14,6 +17,23 @@ const (
 	hertzGRFuelPolicy    = "Fuel policy: return with the same level on 1-2 day rentals; from 3 days, the fuel in the tank is prepaid and the fuel returned is refunded"
 	hertzGROneDayMileage = "Mileage: 150 km included on one-day rentals"
 )
+
+// hertzGRCancellationFees is a terms section per brand on the late cancellation and no-show fees,
+// as Autohellas sent them. It is kept apart from hertzGRTerms, which is generated from the workbook,
+// and is shown first.
+var hertzGRCancellationFees = map[string]TermsAndConditionsItem{
+	"ZE": hertzGRCancellationFeesItem(45, 95),
+	"ZT": hertzGRCancellationFeesItem(56, 119),
+	"ZR": hertzGRCancellationFeesItem(56, 119),
+}
+
+func hertzGRCancellationFeesItem(lateCancel, noShow int) TermsAndConditionsItem {
+	return TermsAndConditionsItem{
+		Title: "Cancellation & No-Show Fees",
+		HtmlContent: fmt.Sprintf(`<p>If the booking is cancelled less than 48 hours before vehicle pickup, a cancellation fee of %d EUR will apply</p>`+
+			`<p>In the event of a no-show, a no-show fee of %d EUR will apply</p>`, lateCancel, noShow),
+	}
+}
 
 // hertzGRMinDriverAge is the youngest driver any brand rents to.
 const hertzGRMinDriverAge = 19

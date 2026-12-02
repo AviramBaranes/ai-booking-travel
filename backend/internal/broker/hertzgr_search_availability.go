@@ -286,7 +286,7 @@ func buildHertzGRAvailability(p SearchAvailabilityParams, days int, quotes []her
 		if !ok {
 			sp = &SupplierInfo{
 				Name:               name,
-				TermsAndConditions: hertzGRTerms[q.brand],
+				TermsAndConditions: hertzGRBrandTerms(q.brand),
 				PickupDetails:      stations[q.pickup].stationInfo(p.PickupDate),
 				DropoffDetails:     stations[q.dropoff].stationInfo(p.DropoffDate),
 			}
@@ -479,4 +479,13 @@ func hertzGRInclusions(a *hertzGRVehAvail) []string {
 	}
 
 	return incs
+}
+
+// hertzGRBrandTerms is a brand's terms, its cancellation fees first.
+func hertzGRBrandTerms(brand string) []TermsAndConditionsItem {
+	terms := hertzGRTerms[brand]
+	if fees, ok := hertzGRCancellationFees[brand]; ok {
+		terms = append([]TermsAndConditionsItem{fees}, terms...)
+	}
+	return terms
 }
