@@ -79,7 +79,7 @@ Route groups under [frontend/app/](frontend/app/) separate the audiences: `(app)
 
 **Errors in UI** go through `useTranslatedError` ([shared/hooks/useTranslatedError.ts](frontend/shared/hooks/useTranslatedError.ts)), which resolves `AppError.code` against the `ApiErrors` namespace.
 
-**Car group filters** on the results page ([carGroupsFilters.ts](frontend/app/(app)/[lang]/(withNavbar)/(booking)/_components/_constants/carGroupsFilters.ts)) are explicit ACRISS allow-lists. A car whose code is in no list disappears as soon as any filter is selected, so a new supplier's codes must be added by hand.
+**Car group filters** on the results page ([carGroupsFilters.ts](frontend/app/(app)/[lang]/(withNavbar)/(booking)/_components/_constants/carGroupsFilters.ts)) are explicit ACRISS allow-lists. A car whose code is in no list disappears as soon as any filter is selected, so a new supplier's codes must be added by hand. The Premium list is copied in [internal/cargroups/premium.go](backend/internal/cargroups/premium.go) (a driver under 25 booking a premium car emails the admins), so keep the two in sync.
 
 **Components** are colocated: put a component in a `_components` folder at the nearest route segment; only genuinely reused ones go to [frontend/shared/components/](frontend/shared/components/). Auth state is Zustand ([shared/auth/authStore.ts](frontend/shared/auth/authStore.ts)). Theme tokens are defined in `globals.css`; use those Tailwind tokens with Shadcn components rather than raw colors.
 

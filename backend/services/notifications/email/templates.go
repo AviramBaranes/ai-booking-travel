@@ -96,3 +96,32 @@ type PriceOfferApprovedEmailData struct {
 var PriceOfferApprovedEmailTemplate = Template[PriceOfferApprovedEmailData]{
 	name: "price_offer_approved_email",
 }
+
+type YoungDriverPremiumAlertEmailData struct {
+	ReservationID       int64
+	BookingReferenceID  string
+	CreatedAt           string
+	UserLabel           string
+	OfficeLabel         *string
+	OrganizationLabel   *string
+	Broker              string
+	SupplierName        string
+	CarModel            string
+	CarGroup            string
+	Acriss              string
+	PickupLocationName  string
+	PickupDateTime      string
+	DropoffLocationName string
+	DropoffDateTime     string
+	RentalDays          int32
+	FlightNumber        *string
+	DriverFullName      string
+	DriverAge           int32
+	DriverPhone         string
+	TotalPrice          string
+	HasOrderSummary     bool
+}
+
+var YoungDriverPremiumAlertEmailTemplate = Template[YoungDriverPremiumAlertEmailData]{
+	name: "young_driver_premium_alert",
+}

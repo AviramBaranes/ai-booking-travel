@@ -1,0 +1,45 @@
+{{template "layout" .}}
+
+{{define "header_content"}}
+  <h1>נהג צעיר הזמין רכב פרימיום</h1>
+  <p>{{.BookingReferenceID}} &mdash; {{.DriverFullName}}</p>
+{{end}}
+
+{{define "content"}}
+<p class="notice">
+  נהג מתחת לגיל 25 הזמין רכב פרימיום.<br />
+  יש לוודא מול חברת ההשכרה שהיא מאשרת את ההשכרה.
+</p>
+
+<div class="bank-details">
+  <p class="bank-details-title">פרטי הנהג</p>
+  <table class="bank-details-table">
+    <tr><td class="bank-details-label">שם הנהג</td><td>{{.DriverFullName}}</td></tr>
+    <tr><td class="bank-details-label">גיל הנהג</td><td>{{.DriverAge}}</td></tr>
+    {{if .DriverPhone}}<tr><td class="bank-details-label">טלפון</td><td dir="ltr" style="text-align: right">{{.DriverPhone}}</td></tr>{{end}}
+  </table>
+</div>
+
+<div class="bank-details">
+  <p class="bank-details-title">פרטי ההזמנה</p>
+  <table class="bank-details-table">
+    <tr><td class="bank-details-label">מזהה הזמנה</td><td>{{.ReservationID}}</td></tr>
+    <tr><td class="bank-details-label">מספר הזמנה אצל הספק</td><td>{{.BookingReferenceID}}</td></tr>
+    <tr><td class="bank-details-label">נוצרה בתאריך</td><td>{{.CreatedAt}}</td></tr>
+    <tr><td class="bank-details-label">מזמין</td><td>{{.UserLabel}}</td></tr>
+    {{if .OfficeLabel}}<tr><td class="bank-details-label">משרד</td><td>{{.OfficeLabel}}</td></tr>{{end}}
+    {{if .OrganizationLabel}}<tr><td class="bank-details-label">ארגון</td><td>{{.OrganizationLabel}}</td></tr>{{end}}
+    <tr><td class="bank-details-label">ברוקר</td><td>{{.Broker}}</td></tr>
+    <tr><td class="bank-details-label">חברת השכרה</td><td>{{.SupplierName}}</td></tr>
+    <tr><td class="bank-details-label">רכב</td><td>{{.CarModel}}</td></tr>
+    <tr><td class="bank-details-label">קבוצת רכב</td><td>{{.CarGroup}} ({{.Acriss}})</td></tr>
+    <tr><td class="bank-details-label">איסוף</td><td>{{.PickupLocationName}}<br />{{.PickupDateTime}}</td></tr>
+    <tr><td class="bank-details-label">החזרה</td><td>{{.DropoffLocationName}}<br />{{.DropoffDateTime}}</td></tr>
+    <tr><td class="bank-details-label">ימי השכרה</td><td>{{.RentalDays}}</td></tr>
+    {{if .FlightNumber}}<tr><td class="bank-details-label">מספר טיסה</td><td>{{.FlightNumber}}</td></tr>{{end}}
+    <tr><td class="bank-details-label">מחיר כולל</td><td>{{.TotalPrice}}</td></tr>
+  </table>
+</div>
+
+{{if .HasOrderSummary}}<p class="text">סיכום ההזמנה מצורף להודעה זו.</p>{{end}}
+{{end}}

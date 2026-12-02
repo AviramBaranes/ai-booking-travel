@@ -591,6 +591,8 @@ export const CAR_GROUPS_FILTERS: CarGroupFilter[] = [
       "SKMR",
     ],
   },
+  // backend/internal/cargroups/premium.go copies this group's codes, to alert the admins when a
+  // young driver books a premium car. A code added here must be added there too.
   {
     name: "Premium",
     image: "/assets/booking/car-groups/premium.png",

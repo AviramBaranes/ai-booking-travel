@@ -55,6 +55,8 @@ func (s *Service) HandleEmailEvent(ctx context.Context, event *emailevents.Email
 		return s.sendPasswordResetEmail(ctx, event.Payload)
 	case emailevents.EmailEventPriceOfferApproved:
 		return s.sendPriceOfferApprovedEmail(ctx, event.Payload)
+	case emailevents.EmailEventYoungDriverPremiumAlert:
+		return s.sendYoungDriverPremiumAlertEmail(ctx, event.Payload)
 	default:
 		rlog.Error("unknown email event type", "type", event.Type)
 		return fmt.Errorf("unknown email event type: %s", event.Type)
@@ -330,4 +332,99 @@ func (s *Service) sendPriceOfferApprovedEmail(ctx context.Context, raw json.RawM
 		return err
 	}
 	return nil
+}
+
+func (s *Service) sendYoungDriverPremiumAlertEmail(ctx context.Context, raw json.RawMessage) error {
+	var p emailevents.YoungDriverPremiumAlertEmailPayload
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return fmt.Errorf("unmarshaling young driver premium alert payload: %w", err)
+	}
+
+	adminEmails, err := accounts.ListAdminsEmails(ctx)
+	if err != nil {
+		rlog.Error("failed to query admin emails for young driver premium alert", "error", err)
+		return err
+	}
+
+	accountsLookup, err := accounts.GetAccountsLookup(ctx, accounts.GetAccountsLookupParams{
+		OrganizationIDs: optionalIDSlice(p.OrganizationID),
+		OfficeIDs:       optionalIDSlice(p.OfficeID),
+		UserIDs:         []int64{p.UserID},
+	})
+	if err != nil {
+		rlog.Error("failed to resolve account names for young driver premium alert", "error", err, "reservation_id", p.ReservationID)
+		return err
+	}
+
+	userNames := accountNamesByID(accountsLookup.Users)
+	officeNames := accountNamesByID(accountsLookup.Offices)
+	organizationNames := accountNamesByID(accountsLookup.Organizations)
+
+	order := p.ReservationPDFData
+
+	// The order summary is a convenience: the alert itself matters more, so it goes without the
+	// summary rather than not at all when the summary cannot be rendered.
+	var attachments []email.Attachment
+	if pdfBytes, err := s.renderOrderConfirmationPDF(order); err != nil {
+		rlog.Error("rendering order summary for young driver premium alert", "error", err, "reservation_id", p.ReservationID)
+	} else {
+		attachments = append(attachments, email.Attachment{
+			Filename: fmt.Sprintf("order_confirmation_%s.pdf", order.BrokerReservationID),
+			Reader:   bytes.NewReader(pdfBytes),
+		})
+	}
+
+	driverFullName := fmt.Sprintf("%s %s %s", order.DriverTitle, order.DriverFirstName, order.DriverLastName)
+
+	if err := email.SendEmail(
+		ctx,
+		s.reservationsEmailSender,
+		adminEmails.Emails,
+		fmt.Sprintf("נהג צעיר הזמין רכב פרימיום - הזמנה %d - %s", p.ReservationID, driverFullName),
+		email.YoungDriverPremiumAlertEmailTemplate,
+		email.YoungDriverPremiumAlertEmailData{
+			ReservationID:       p.ReservationID,
+			BookingReferenceID:  order.BrokerReservationID,
+			CreatedAt:           order.CreatedAt,
+			UserLabel:           accountLabel(p.UserID, userNames),
+			OfficeLabel:         optionalAccountLabel(p.OfficeID, officeNames),
+			OrganizationLabel:   optionalAccountLabel(p.OrganizationID, organizationNames),
+			Broker:              p.Broker,
+			SupplierName:        order.CarDetails.SupplierName,
+			CarModel:            order.CarDetails.Model,
+			CarGroup:            order.CarDetails.CarGroup,
+			Acriss:              order.CarDetails.Acriss,
+			PickupLocationName:  order.PickupLocationName,
+			PickupDateTime:      fmt.Sprintf("%s %s", order.PickupDate, order.PickupTime),
+			DropoffLocationName: order.DropoffLocationName,
+			DropoffDateTime:     fmt.Sprintf("%s %s", order.DropoffDate, order.DropoffTime),
+			RentalDays:          order.RentalDays,
+			FlightNumber:        order.FlightNumber,
+			DriverFullName:      driverFullName,
+			DriverAge:           order.DriverAge,
+			DriverPhone:         p.DriverPhone,
+			TotalPrice:          fmt.Sprintf("%d %s", order.TotalPrice, order.CurrencyCode),
+			HasOrderSummary:     len(attachments) > 0,
+		},
+		attachments,
+	); err != nil {
+		rlog.Error("failed to send young driver premium alert email", "error", err, "reservation_id", p.ReservationID)
+		return err
+	}
+
+	return nil
+}
+
+func (s *Service) renderOrderConfirmationPDF(data emailevents.ReservationPDFData) ([]byte, error) {
+	orderHTML, err := renderOrderConfirmationHTML(data)
+	if err != nil {
+		return nil, fmt.Errorf("rendering order confirmation HTML: %w", err)
+	}
+
+	pdfBytes, err := s.pdfConverter.ConvertHTMLToPDF(orderHTML)
+	if err != nil {
+		return nil, fmt.Errorf("converting order confirmation to PDF: %w", err)
+	}
+
+	return pdfBytes, nil
 }

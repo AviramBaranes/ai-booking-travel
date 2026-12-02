@@ -19,6 +19,7 @@ const (
 	EmailEventTypeOpenOrderAlert        EmailEventType = "open_order_alert"
 	EmailEventTypePasswordReset         EmailEventType = "password_reset"
 	EmailEventPriceOfferApproved        EmailEventType = "price_offer_approved"
+	EmailEventYoungDriverPremiumAlert   EmailEventType = "young_driver_premium_alert"
 )
 
 // EmailEvent is the generic envelope published to EmailRequestedTopic.
@@ -115,4 +116,17 @@ type PriceOfferApprovedEmailPayload struct {
 	PriceOfferName string  `json:"priceOfferName"`
 	Price          float64 `json:"price"`
 	Currency       string  `json:"currency"`
+}
+
+// YoungDriverPremiumAlertEmailPayload is the payload for EmailEventYoungDriverPremiumAlert, sent when a
+// driver under 25 books a premium car, so an admin checks that the rental company approves the rental.
+// Recipients are resolved dynamically by the subscriber (admin emails).
+type YoungDriverPremiumAlertEmailPayload struct {
+	ReservationID      int64              `json:"reservationId"`
+	UserID             int64              `json:"userId"`
+	OfficeID           *int64             `json:"officeId,omitempty"`
+	OrganizationID     *int64             `json:"organizationId,omitempty"`
+	Broker             string             `json:"broker"`
+	DriverPhone        string             `json:"driverPhone,omitempty"`
+	ReservationPDFData ReservationPDFData `json:"reservationPdfData"`
 }

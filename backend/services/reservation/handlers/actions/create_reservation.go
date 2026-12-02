@@ -8,6 +8,7 @@ import (
 
 	"encore.app/internal/api_errors"
 	"encore.app/internal/broker"
+	"encore.app/internal/cargroups"
 	dbadapters "encore.app/internal/db_adapters"
 	"encore.app/internal/pricing"
 	"encore.app/internal/validation"
@@ -29,6 +30,10 @@ type PayAtPickup struct {
 	Fees            broker.Fees     `json:"fees"`
 	SelectedAddons  []SelectedAddon `json:"selectedAddons" encore:"optional"`
 }
+
+// youngDriverAge is the age a driver is no longer a young driver at. Rental companies may refuse a
+// premium car to a younger driver, so such a booking alerts the admins to check it with the company.
+const youngDriverAge = 25
 
 // CreateReservationParams defines the parameters required to create a reservation.
 type CreateReservationParams struct {
@@ -181,13 +186,29 @@ func (s *ActionService) CreateReservation(ctx context.Context, p CreateReservati
 		return nil, api_errors.ErrInternalError
 	}
 
+	pdfData := buildReservationPDFData(id, p, price)
+
 	if _, err := emailPublisher.Publish(ctx, emailevents.EmailEventTypeNewOrder, emailevents.NewOrderEmailPayload{
 		UserID:             p.UserID,
 		BookingReferenceID: p.BrokerReservationID,
-		ReservationPDFData: buildReservationPDFData(id, p, price),
+		ReservationPDFData: pdfData,
 		DriverFullName:     fmt.Sprintf("%s %s %s", p.DriverTitle, p.DriverFirstName, p.DriverLastName),
 	}); err != nil {
 		rlog.Error("failed to publish new order email event", "error", err, "brokerReservationId", p.BrokerReservationID)
+	}
+
+	if p.DriverAge < youngDriverAge && cargroups.IsPremium(p.CarDetails.Acriss) {
+		if _, err := emailPublisher.Publish(ctx, emailevents.EmailEventYoungDriverPremiumAlert, emailevents.YoungDriverPremiumAlertEmailPayload{
+			ReservationID:      id,
+			UserID:             p.UserID,
+			OfficeID:           p.OfficeID,
+			OrganizationID:     p.OrganizationID,
+			Broker:             p.Broker,
+			DriverPhone:        p.DriverPhone,
+			ReservationPDFData: pdfData,
+		}); err != nil {
+			rlog.Error("failed to publish young driver premium alert email event", "error", err, "brokerReservationId", p.BrokerReservationID)
+		}
 	}
 
 	return &CreateReservationResponse{ID: id}, nil
