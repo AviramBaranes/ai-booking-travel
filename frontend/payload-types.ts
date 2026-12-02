@@ -1524,6 +1524,13 @@ export interface AddonsGallery {
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * כשהשדה ריק, ההודעה לא מוצגת באתר
+   */
+  cookieNoticeText?: string | null;
+  cookieNoticeLinkLabel?: string | null;
+  cookieNoticeLinkPage?: (number | null) | Page;
+  cookieNoticeCloseLabel?: string | null;
   rpPillText?: string | null;
   rpTitle: string;
   rpSubtitle?: string | null;
@@ -1740,6 +1747,10 @@ export interface AddonsGallerySelect<T extends boolean = true> {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  cookieNoticeText?: T;
+  cookieNoticeLinkLabel?: T;
+  cookieNoticeLinkPage?: T;
+  cookieNoticeCloseLabel?: T;
   rpPillText?: T;
   rpTitle?: T;
   rpSubtitle?: T;
