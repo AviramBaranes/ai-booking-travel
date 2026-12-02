@@ -3,8 +3,8 @@ import { availability } from "@/shared/client";
 export interface SearchQuery {
   pickupLocationId: number;
   dropoffLocationId: number;
-  pickupDate: Date;
-  dropoffDate: Date;
+  pickupDate: string; // yyyy-MM-dd
+  dropoffDate: string; // yyyy-MM-dd
   pickupTime: string;
   dropoffTime: string;
   driverAge: number;
@@ -14,12 +14,11 @@ export interface SearchQuery {
 export function toSearchRequest(
   query: SearchQuery,
 ): availability.SearchAvailabilityParams {
-  const fmt = (d: Date) => d.toISOString().split("T")[0];
   return {
     PickupLocationID: query.pickupLocationId,
     DropoffLocationID: query.dropoffLocationId,
-    PickupDate: fmt(query.pickupDate),
-    DropoffDate: fmt(query.dropoffDate),
+    PickupDate: query.pickupDate,
+    DropoffDate: query.dropoffDate,
     PickupTime: query.pickupTime,
     DropoffTime: query.dropoffTime,
     DriverAge: query.driverAge,
@@ -47,6 +46,23 @@ export function searchRequestToParams(
   return params.toString();
 }
 
+// The query is parsed on the server and handed to the client, so its dates
+// stay yyyy-MM-dd strings: a Date would be read in two different timezones.
+
+// A yyyy-MM-dd calendar date as local midnight, for display. Not
+// `new Date("yyyy-MM-dd")`, which is UTC midnight: the previous day west of UTC.
+export function toLocalDate(value: string): Date {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function isCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [, month, day] = value.split("-").map(Number);
+  const date = toLocalDate(value);
+  return date.getMonth() === month - 1 && date.getDate() === day;
+}
+
 export function parseSearchQuery(params: URLSearchParams): SearchQuery | null {
   const pl = params.get("pl");
   const dl = params.get("dl");
@@ -61,15 +77,12 @@ export function parseSearchQuery(params: URLSearchParams): SearchQuery | null {
   const pickupLocationId = parseInt(pl, 10);
   const dropoffLocationId = parseInt(dl, 10);
   const driverAge = parseInt(da, 10);
-  const pickupDate = new Date(pd);
-  const dropoffDate = new Date(dd);
-
   if (
     isNaN(pickupLocationId) ||
     isNaN(dropoffLocationId) ||
     isNaN(driverAge) ||
-    isNaN(pickupDate.getTime()) ||
-    isNaN(dropoffDate.getTime())
+    !isCalendarDate(pd) ||
+    !isCalendarDate(dd)
   ) {
     return null;
   }
@@ -77,8 +90,8 @@ export function parseSearchQuery(params: URLSearchParams): SearchQuery | null {
   return {
     pickupLocationId,
     dropoffLocationId,
-    pickupDate,
-    dropoffDate,
+    pickupDate: pd,
+    dropoffDate: dd,
     pickupTime: pt,
     dropoffTime: dt,
     driverAge,

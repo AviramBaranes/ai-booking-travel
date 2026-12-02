@@ -7,7 +7,7 @@ import { BookingStepper } from "../../_components/BookingStepper";
 import { SearchDataBanner } from "@/shared/components/booking/SearchDataBanner";
 import { ExpiredSearchGate } from "../../_components/ExpiredSearchGate";
 import { CarResults } from "../CarResults";
-import { SearchQuery, toSearchRequest } from "../searchQuery";
+import { SearchQuery, toLocalDate, toSearchRequest } from "../searchQuery";
 
 export function ResultsPageContent({ query }: { query: SearchQuery }) {
   const searchRequest = toSearchRequest(query);
@@ -32,8 +32,8 @@ export function ResultsPageContent({ query }: { query: SearchQuery }) {
           dropOffLocationId={query.dropoffLocationId}
           pickUpTime={query.pickupTime}
           dropOffTime={query.dropoffTime}
-          pickUpDate={query.pickupDate}
-          dropOffDate={query.dropoffDate}
+          pickUpDate={toLocalDate(query.pickupDate)}
+          dropOffDate={toLocalDate(query.dropoffDate)}
           driverAge={query.driverAge}
           couponCode={query.couponCode}
           searchRequest={searchRequest}

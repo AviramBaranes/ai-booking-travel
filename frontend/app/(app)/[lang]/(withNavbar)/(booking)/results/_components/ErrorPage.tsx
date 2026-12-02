@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { SearchForm } from "../../../_components/home/SearchForm/SearchForm";
 import { useLastSearch } from "../../../_components/home/SearchForm/lastSearch";
-import { SearchQuery } from "../searchQuery";
+import { SearchQuery, toLocalDate } from "../searchQuery";
 
 export default function ErrorResultPageContent({
   query,
@@ -39,8 +39,8 @@ export default function ErrorResultPageContent({
               ? { id: query.dropoffLocationId, name: dropoffLocationName }
               : undefined
           }
-          pickUpDate={query?.pickupDate}
-          dropOffDate={query?.dropoffDate}
+          pickUpDate={query && toLocalDate(query.pickupDate)}
+          dropOffDate={query && toLocalDate(query.dropoffDate)}
           pickUpTime={query?.pickupTime}
           dropOffTime={query?.dropoffTime}
           driverAge={query?.driverAge}

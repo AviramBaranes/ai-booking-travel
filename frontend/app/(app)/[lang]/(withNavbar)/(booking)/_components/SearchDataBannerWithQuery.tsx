@@ -2,6 +2,7 @@
 
 import { SearchDataBanner } from "@/shared/components/booking/SearchDataBanner";
 import { useSearchRequest } from "../_hooks/useSearchRequest";
+import { toLocalDate } from "../results/searchQuery";
 
 export function SearchDataBannerWithQuery() {
   const { searchRequest, query } = useSearchRequest();
@@ -13,8 +14,8 @@ export function SearchDataBannerWithQuery() {
       dropOffLocationId={query.dropoffLocationId}
       pickUpTime={query.pickupTime}
       dropOffTime={query.dropoffTime}
-      pickUpDate={query.pickupDate}
-      dropOffDate={query.dropoffDate}
+      pickUpDate={toLocalDate(query.pickupDate)}
+      dropOffDate={toLocalDate(query.dropoffDate)}
       driverAge={query.driverAge}
       couponCode={query.couponCode}
       showButton
