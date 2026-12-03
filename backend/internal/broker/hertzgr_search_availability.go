@@ -371,6 +371,7 @@ func hertzGRPlan(q hertzGRQuote, a *hertzGRVehAvail, days int, youngDriverFee fl
 	if days == 1 {
 		info = append(info, hertzGROneDayMileage)
 	}
+	info = append(info, hertzGRCancellationFeeLines(q.brand)...)
 
 	return Plan{
 		PlanID:                 q.planID,
@@ -484,7 +485,11 @@ func hertzGRInclusions(a *hertzGRVehAvail) []string {
 // hertzGRBrandTerms is a brand's terms, its cancellation fees first.
 func hertzGRBrandTerms(brand string) []TermsAndConditionsItem {
 	terms := hertzGRTerms[brand]
-	if fees, ok := hertzGRCancellationFees[brand]; ok {
+	if lines := hertzGRCancellationFeeLines(brand); len(lines) > 0 {
+		fees := TermsAndConditionsItem{
+			Title:       "Cancellation & No-Show Fees",
+			HtmlContent: "<p>" + strings.Join(lines, "</p><p>") + "</p>",
+		}
 		terms = append([]TermsAndConditionsItem{fees}, terms...)
 	}
 	return terms

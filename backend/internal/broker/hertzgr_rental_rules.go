@@ -18,20 +18,26 @@ const (
 	hertzGROneDayMileage = "Mileage: 150 km included on one-day rentals"
 )
 
-// hertzGRCancellationFees is a terms section per brand on the late cancellation and no-show fees,
-// as Autohellas sent them. It is kept apart from hertzGRTerms, which is generated from the workbook,
-// and is shown first.
-var hertzGRCancellationFees = map[string]TermsAndConditionsItem{
-	"ZE": hertzGRCancellationFeesItem(45, 95),
-	"ZT": hertzGRCancellationFeesItem(56, 119),
-	"ZR": hertzGRCancellationFeesItem(56, 119),
+// hertzGRCancellationFees is the late cancellation fee (less than 48 hours before pickup) and the
+// no-show fee per brand, in EUR, as Autohellas sent them. They are listed in each plan's info and in
+// a terms section of their own, kept apart from hertzGRTerms (generated from the workbook) and
+// shown first.
+var hertzGRCancellationFees = map[string]struct{ lateCancel, noShow int }{
+	"ZE": {45, 95},
+	"ZT": {56, 119},
+	"ZR": {56, 119},
 }
 
-func hertzGRCancellationFeesItem(lateCancel, noShow int) TermsAndConditionsItem {
-	return TermsAndConditionsItem{
-		Title: "Cancellation & No-Show Fees",
-		HtmlContent: fmt.Sprintf(`<p>If the booking is cancelled less than 48 hours before vehicle pickup, a cancellation fee of %d EUR will apply</p>`+
-			`<p>In the event of a no-show, a no-show fee of %d EUR will apply</p>`, lateCancel, noShow),
+// hertzGRCancellationFeeLines states a brand's cancellation and no-show fees, or none for a brand
+// without them.
+func hertzGRCancellationFeeLines(brand string) []string {
+	f, ok := hertzGRCancellationFees[brand]
+	if !ok {
+		return nil
+	}
+	return []string{
+		fmt.Sprintf("If the booking is cancelled less than 48 hours before vehicle pickup, a cancellation fee of %d EUR will apply", f.lateCancel),
+		fmt.Sprintf("In the event of a no-show, a no-show fee of %d EUR will apply", f.noShow),
 	}
 }
 

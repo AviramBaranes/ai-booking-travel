@@ -148,7 +148,7 @@ func TestBuildHertzGRAvailability(t *testing.T) {
 			SupplierCode:           "ZT",
 			PickupLocationCode:     "GR221",
 			DropoffLocationCode:    "GR221",
-			Info:                   []string{hertzGRFuelPolicy, "Excess: 850 EUR"},
+			Info:                   append([]string{hertzGRFuelPolicy, "Excess: 850 EUR"}, hertzGRCancellationFeeLines("ZT")...),
 			Deposit:                850,
 			DepositCurrency:        "EUR",
 			Excess:                 850,
@@ -554,7 +554,12 @@ func TestHertzGRRentalRules(t *testing.T) {
 
 	t.Run("a one-day rental states its mileage limit", func(t *testing.T) {
 		info := build(30, 1).AvailableVehicles[0].Plans[0].Info
-		if !reflect.DeepEqual(info, []string{hertzGRFuelPolicy, "Excess: 650 EUR", hertzGROneDayMileage}) {
+		want := []string{
+			hertzGRFuelPolicy, "Excess: 650 EUR", hertzGROneDayMileage,
+			"If the booking is cancelled less than 48 hours before vehicle pickup, a cancellation fee of 45 EUR will apply",
+			"In the event of a no-show, a no-show fee of 95 EUR will apply",
+		}
+		if !reflect.DeepEqual(info, want) {
 			t.Errorf("info = %v", info)
 		}
 	})
