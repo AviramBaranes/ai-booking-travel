@@ -479,7 +479,7 @@ func hertzGRInclusions(a *hertzGRVehAvail) []string {
 		incs = append(incs, fmt.Sprintf("%d %s included", rd.Quantity, strings.ToLower(rd.DistUnitName)))
 	}
 
-	return incs
+	return append(incs, hertzGRFixedInclusions...)
 }
 
 // hertzGRBrandTerms is a brand's terms, its cancellation fees first.

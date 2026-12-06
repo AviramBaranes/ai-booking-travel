@@ -185,7 +185,7 @@ func TestBuildHertzGRAvailability(t *testing.T) {
 		if hertz.Name != "Hertz" || resp.SuppliersInfo[1].Name != "Thrifty" {
 			t.Errorf("supplier names = %q, %q", hertz.Name, resp.SuppliersInfo[1].Name)
 		}
-		wantIncs := []Inclusions{{ProductName: "Standard", ProductInclusions: []string{"Airport Service", "Unlimited mileage"}}}
+		wantIncs := []Inclusions{{ProductName: "Standard", ProductInclusions: append([]string{"Airport Service", "Unlimited mileage"}, hertzGRFixedInclusions...)}}
 		if !reflect.DeepEqual(hertz.Inclusions, wantIncs) {
 			t.Errorf("inclusions = %+v, want %+v", hertz.Inclusions, wantIncs)
 		}

@@ -18,6 +18,14 @@ const (
 	hertzGROneDayMileage = "Mileage: 150 km included on one-day rentals"
 )
 
+// hertzGRFixedInclusions are included in every rate code, per our contract with Autohellas, though
+// the availability response does not list them.
+var hertzGRFixedInclusions = []string{
+	"Third party liability insurance",
+	"Local sales taxes",
+	"Airport taxes",
+}
+
 // hertzGRCancellationFees is the late cancellation fee (less than 48 hours before pickup) and the
 // no-show fee per brand, in EUR, as Autohellas sent them. They are listed in each plan's info and in
 // a terms section of their own, kept apart from hertzGRTerms (generated from the workbook) and
