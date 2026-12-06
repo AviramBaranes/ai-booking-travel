@@ -9,6 +9,17 @@ type flexCarAvailabilityResponse struct {
 	SupplierDetails []flexSupplierDetails `xml:"SupplierInfo>Details"`
 }
 
+// flexLocationSuppliersResponse is the part of a GetFullLocationDetails response naming the
+// suppliers at each location.
+type flexLocationSuppliersResponse struct {
+	ReturnCode   int    `xml:"ReturnCode"`
+	ErrorMessage string `xml:"ErrorMessage"`
+	Locations    []struct {
+		ID        string   `xml:"LocationID"`
+		Suppliers []string `xml:"SupplierDetails>SupplierDetails>Supplier"`
+	} `xml:"LocationSet>FullLocationDetails"`
+}
+
 // flexCar represents a single available vehicle option with pricing and specs.
 type flexCar struct {
 	Status             string     `xml:"Status"`

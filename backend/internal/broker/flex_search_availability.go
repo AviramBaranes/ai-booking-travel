@@ -1,9 +1,7 @@
 package broker
 
 import (
-	"encoding/xml"
 	"fmt"
-	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -14,51 +12,22 @@ import (
 
 // SearchAvailability searches for available vehicles based on the provided search parameters. It returns a slice of AvailableVehicle structs containing details about the available vehicles, or an error if the search fails.
 func (f *Flex) SearchAvailability(p SearchAvailabilityParams) (*AvailabilityResponse, error) {
-	form := url.Values{}
-	form.Set("SIPP", "")
-	form.Set("SupplierCode", "")
-
-	productID := "1"
-	// if p.CountryCode == "US" || p.CountryCode == "CA" {
-	// 	productID = "1,3" // Include both "Inclusive" and "Gold" products for US and CA markets
-	// }
-	form.Set("ProductID", productID)
-	form.Set("Language", "UK")
-	form.Set("AdditionalParameters", "Timeout=25000")
-	form.Set("PickupLocationID", p.PickupLocation)
-	form.Set("DropoffLocationID", p.DropoffLocation)
-	form.Set("PickupDate", formatDate(p.PickupDate))
-	form.Set("DropoffDate", formatDate(p.DropoffDate))
-	form.Set("PickUpTime", p.PickupTime)
-	form.Set("DropoffTime", p.DropoffTime)
-	form.Set("DriversAge", strconv.Itoa(p.DriverAge))
-
 	dayCount, err := CalculateDaysCount(p.PickupDate, p.PickupTime, p.DropoffDate, p.DropoffTime)
 	if err != nil {
 		return nil, fmt.Errorf("failed to calculate rental days count: %w", err)
 	}
 
-	body, err := f.postForm("CarAvailability", form)
+	resp, err := f.carAvailability(p)
 	if err != nil {
 		return nil, err
 	}
 
-	var resp flexCarAvailabilityResponse
-
-	if err := xml.Unmarshal(body, &resp); err != nil {
-		return nil, fmt.Errorf("flex CarAvailability unmarshal response: %w", err)
-	}
-
-	if resp.ReturnCode != 0 {
-		return nil, fmt.Errorf("CarAvailability API returned error code %d with message: %s", resp.ReturnCode, resp.ErrorMessage)
-	}
-
-	if resp.Count == 0 {
+	if len(resp.Cars) == 0 {
 		rlog.Info("no cars found in CarAvailability response", "pickup_location", p.PickupLocation, "dropoff_location", p.DropoffLocation, "pickup_date", p.PickupDate, "dropoff_date", p.DropoffDate)
 		return &AvailabilityResponse{}, nil
 	}
 
-	rlog.Info("CarAvailability response", "return_code", resp.ReturnCode, "error_message", resp.ErrorMessage, "car_count", len(resp.Cars), "supplier_details_count", len(resp.SupplierDetails))
+	rlog.Info("CarAvailability response", "car_count", len(resp.Cars), "supplier_details_count", len(resp.SupplierDetails))
 
 	if len(resp.SupplierDetails) == 0 {
 		return &AvailabilityResponse{}, fmt.Errorf("no supplier details found in CarAvailability response for pickup_location=%s dropoff_location=%s pickup_date=%s dropoff_date=%s", p.PickupLocation, p.DropoffLocation, p.PickupDate, p.DropoffDate)

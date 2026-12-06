@@ -2,6 +2,7 @@ package broker
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -11,25 +12,36 @@ import (
 
 // Flex is a struct that implements the Broker interface for the Flex car rental service
 type Flex struct {
-	httpClient     *http.Client
-	countriesCache []flexCountry
-	erpDayCharge   float64
+	httpClient      *http.Client
+	baseURL         string
+	supplierTimeout time.Duration
+	countriesCache  []flexCountry
+	erpDayCharge    float64
 }
 
 const defaultTimeout = 5 * time.Minute
 
+// flexTransport keeps enough idle connections for a search's parallel supplier calls, where the
+// default transport keeps two per host and reconnects for the rest on every search.
+var flexTransport = func() *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.MaxIdleConnsPerHost = flexMaxConcurrentSuppliers
+	return t
+}()
+
 // NewFlexWithErpCfg creates a new instance of the Flex broker with a default HTTP client and timeout, and allows setting the ERP day charge configuration.
 func NewFlexWithErpCfg(erpDayCharge float64) *Flex {
-	return &Flex{
-		erpDayCharge: erpDayCharge,
-		httpClient:   &http.Client{Timeout: defaultTimeout},
-	}
+	f := NewFlex()
+	f.erpDayCharge = erpDayCharge
+	return f
 }
 
 // NewFlex creates a new instance of the Flex broker with a default HTTP client and timeout.
 func NewFlex() *Flex {
 	return &Flex{
-		httpClient: &http.Client{Timeout: defaultTimeout},
+		httpClient:      &http.Client{Timeout: defaultTimeout, Transport: flexTransport},
+		baseURL:         flexBaseURL,
+		supplierTimeout: flexSupplierTimeout,
 	}
 }
 
@@ -40,11 +52,16 @@ func (f *Flex) Name() Name {
 
 // postForm sends a POST request to the specified endpoint of the Flex broker with the given form data.
 func (f *Flex) postForm(ep string, form url.Values) ([]byte, error) {
+	return f.postFormContext(context.Background(), ep, form)
+}
+
+// postFormContext is postForm, abandoned when ctx ends.
+func (f *Flex) postFormContext(ctx context.Context, ep string, form url.Values) ([]byte, error) {
 	form.Set("AgentCode", secrets.flexAgentCode)
 	form.Set("Password", secrets.flexPassword)
 
-	url := flexBaseURL + "/" + ep
-	req, err := http.NewRequest(http.MethodPost, url, bytes.NewBufferString(form.Encode()))
+	url := f.baseURL + "/" + ep
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewBufferString(form.Encode()))
 	if err != nil {
 		return nil, fmt.Errorf("flex %s create request: %w", ep, err)
 	}
