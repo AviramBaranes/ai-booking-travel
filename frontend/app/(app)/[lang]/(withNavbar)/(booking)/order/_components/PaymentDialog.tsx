@@ -14,6 +14,7 @@ import { useAvailableCars } from "@/shared/hooks/useAvailableCars";
 import { Loading } from "@/shared/components/Loading";
 import { useBookingSessionStore } from "@/shared/store/bookingSessionStore";
 import { trackPurchaseConversion } from "@/shared/analytics/googleAds";
+import { trackPurchase } from "@/shared/analytics/metaPixel";
 
 interface PaymentDialogProps {
   pendingPayment: {
@@ -74,11 +75,13 @@ export function PaymentDialog({
       }
       if (paymentStatus?.reservationId && vehicle) {
         const plan = vehicle.plans[selectedPlanIndex];
-        trackPurchaseConversion({
+        const purchase = {
           reservationId: paymentStatus.reservationId,
           value: plan.price + (isErpSelected ? plan.erpPrice : 0),
           currency: vehicle.priceDetails.currency,
-        });
+        };
+        trackPurchaseConversion(purchase);
+        trackPurchase(purchase);
       }
       router.push(`/${lang}/reservations/${paymentStatus?.reservationId}`);
     },

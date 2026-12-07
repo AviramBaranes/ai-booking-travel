@@ -14,7 +14,8 @@ import { SelectedCarCard } from "@/shared/components/booking/SelectedCarCard/Sel
 import { useTranslations } from "next-intl";
 import { useBookingSessionStore } from "@/shared/store/bookingSessionStore";
 import { useSearchParams, useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { trackViewContent } from "@/shared/analytics/metaPixel";
 import { ErpDialog } from "./ErpDialog";
 import { FeesNote } from "./FeesNote";
 import { PremiumNote } from "./PremiumNote";
@@ -73,6 +74,14 @@ export function PlansPageContent() {
       addOns: supplier?.addOns ?? [],
     };
   }, [data, suppliersInfo, selectedPlan, vehicle]);
+
+  const carModel = vehicle?.carDetails.model;
+  const carTracked = useRef(false);
+  useEffect(() => {
+    if (!carModel || carTracked.current) return;
+    carTracked.current = true;
+    trackViewContent(carModel);
+  }, [carModel]);
 
   if (!vehicle) {
     return <Loading />;

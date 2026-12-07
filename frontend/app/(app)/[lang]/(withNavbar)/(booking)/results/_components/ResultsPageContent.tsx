@@ -1,5 +1,10 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import {
+  trackSubmittedSearch,
+  trackViewContent,
+} from "@/shared/analytics/metaPixel";
 import { useAvailableCars } from "@/shared/hooks/useAvailableCars";
 import { ResultsLoading } from "./ResultsLoading";
 import ErrorResultPageContent from "./ErrorPage";
@@ -14,6 +19,16 @@ export function ResultsPageContent({ query }: { query: SearchQuery }) {
   const { isLoading, error, data } = useAvailableCars(searchRequest, {
     fromCache: false,
   });
+
+  useEffect(trackSubmittedSearch, []);
+
+  const hasResults = !!data?.availableVehicles.length;
+  const resultsTracked = useRef(false);
+  useEffect(() => {
+    if (!hasResults || resultsTracked.current) return;
+    resultsTracked.current = true;
+    trackViewContent("Car rental results");
+  }, [hasResults]);
 
   if (isLoading) {
     return <ResultsLoading />;

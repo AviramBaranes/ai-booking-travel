@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { setRequestLocale } from "next-intl/server";
 import { WhatsAppButton } from "./_components/WhatsAppButton";
 import { GoogleAdsTag } from "./_components/GoogleAdsTag";
+import { MetaPixel } from "./_components/MetaPixel";
 import { CookieNotice } from "./_components/cookieNotice/CookieNotice";
 import { IS_INDEXABLE, SITE_NAME, SITE_URL } from "@/shared/seo/site";
 
@@ -71,6 +72,7 @@ export default async function LangRootLayout({
         <CookieNotice lang={lang} />
         <Toaster />
         <GoogleAdsTag />
+        <MetaPixel />
       </body>
     </html>
   );

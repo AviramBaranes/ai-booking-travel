@@ -9,7 +9,8 @@ import { SelectedCarCard } from "@/shared/components/booking/SelectedCarCard/Sel
 import { useBookingSessionStore } from "@/shared/store/bookingSessionStore";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { trackInitiateCheckout } from "@/shared/analytics/metaPixel";
 import { useRouter, useParams } from "next/navigation";
 import { bookCar } from "@/shared/api/booking-api";
 import { useForm, FormProvider } from "react-hook-form";
@@ -130,6 +131,17 @@ export function OrderPageContent() {
       lastName: formData.customerLastName ?? "",
     });
   }
+
+  const checkoutPlan = vehicle?.plans[selectedPlanIndex];
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (!vehicle || !checkoutPlan || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    trackInitiateCheckout({
+      value: checkoutPlan.price + (isErpSelected ? checkoutPlan.erpPrice : 0),
+      currency: vehicle.priceDetails.currency,
+    });
+  }, [vehicle, checkoutPlan, isErpSelected]);
 
   if (!vehicle || !data) {
     return <Loading />;

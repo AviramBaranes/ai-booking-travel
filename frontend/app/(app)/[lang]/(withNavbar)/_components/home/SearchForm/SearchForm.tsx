@@ -13,6 +13,7 @@ import { SearchFormMobile } from "./SearchFormMobile";
 import useAuthStore from "@/shared/auth/authStore";
 import { OPEN_DIALOG_QUERY_KEY, OPEN_DIALOG_QUERY_VALUE } from "../../header/login/useDialogOpenFromQuery";
 import { LastSearch, saveLastSearch, useLastSearch } from "./lastSearch";
+import { markSearchSubmitted } from "@/shared/analytics/metaPixel";
 
 export type SearchFieldHandle = {
   focus: () => void;
@@ -185,6 +186,7 @@ function SearchFormContent({
       setLoading(false);
     }, 2000);
 
+    markSearchSubmitted();
     location.href = `/${lang}/results?${urlParams.toString()}`;
   }
 
