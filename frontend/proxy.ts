@@ -14,6 +14,16 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
+  // Visitors from Israel land on Hebrew, everyone else on English. Vercel sets
+  // the country header; it is missing locally, which falls back to English.
+  // Temporary (307) so browsers don't cache one country's choice for good.
+  if (pathname === "/") {
+    const country = request.headers.get("x-vercel-ip-country");
+    const url = request.nextUrl.clone();
+    url.pathname = country === "IL" ? "/he" : "/en";
+    return NextResponse.redirect(url, 307);
+  }
+
   const response = NextResponse.next();
 
   if (lang && SUPPORTED_LANGS.includes(lang)) {
